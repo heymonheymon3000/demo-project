@@ -1,0 +1,11 @@
+.turbo
+.vscode
+images
+node_modules
+.dockerignore
+.gitignore
+README.md
+.git
+docker
+coverage.json
+coverage/*

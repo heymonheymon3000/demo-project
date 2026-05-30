@@ -1,0 +1,34 @@
+{
+  "name": "dashboard",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --port 3000",
+    "build": "next build && cp -r public .next/standalone/ && cp -r .next/static .next/standalone/apps/dashboard/.next/",
+    "start": "PORT=3000 node .next/standalone/apps/dashboard/server.js",
+    "docker-dev": "PORT=3000 dotenv -e ./../../rewrites/.env.docker.rewrites -- next dev --turbopack",
+    "docker-build": "next build",
+    "docker-start": "PORT=3000 node /app/apps/dashboard/.next/standalone/apps/dashboard/server.js",
+    "lint": "eslint"
+  },
+  "dependencies": {
+    "@repo/ui": "workspace:*",
+    "next": "16.2.6",
+    "react": "19.2.4",
+    "react-dom": "19.2.4"
+  },
+  "devDependencies": {
+    "@repo/eslint-config": "workspace:*",
+    "@repo/typescript-config": "workspace:*",
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.2.6",
+    "tailwindcss": "^4",
+    "typescript": "^5",
+    "dotenv-cli": "^11.0.0"
+  }
+}

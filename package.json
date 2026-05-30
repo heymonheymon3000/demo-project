@@ -2,8 +2,15 @@
   "name": "demo-project",
   "private": true,
   "scripts": {
-    "build": "turbo run build",
-    "dev": "turbo run dev",
+    "dev": "dotenv -e ./rewrites/.env.local.rewrites -- turbo run dev",
+    "build": "dotenv -e ./rewrites/.env.local.rewrites -- turbo run build",
+    "start": "dotenv -e ./rewrites/.env.local.rewrites -- turbo run start",
+    "docker-build": "turbo run build",
+    "docker-start": "turbo run start",
+    "compose-up-dashboard-dev": "docker compose --env-file ./rewrites/.env.docker.rewrites -f ./docker/dev/docker-compose-dashboard.yaml up -d --build",
+    "compose-down-dashboard-dev": "docker compose --env-file ./rewrites/.env.docker.rewrites -f ./docker/dev/docker-compose-dashboard.yaml down",
+    "compose-up-dashboard-prod": "docker compose --env-file ./rewrites/.env.docker.rewrites -f ./docker/prod/docker-compose-dashboard.yaml up -d --build",
+    "compose-down-dashboard-prod": "docker compose --env-file ./rewrites/.env.docker.rewrites -f ./docker/prod/docker-compose-dashboard.yaml down",
     "lint": "turbo run lint",
     "format": "prettier --write \"**/*.{ts,tsx,md}\"",
     "check-types": "turbo run check-types"
@@ -11,7 +18,8 @@
   "devDependencies": {
     "prettier": "^3.7.4",
     "turbo": "^2.9.15",
-    "typescript": "5.9.2"
+    "typescript": "5.9.2",
+    "dotenv-cli": "^11.0.0"
   },
   "packageManager": "pnpm@9.0.0",
   "engines": {

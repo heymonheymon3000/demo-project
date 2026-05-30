@@ -1,0 +1,63 @@
+ARG BASE_IMAGE=node:24.0.1-bookworm-slim
+FROM ${BASE_IMAGE} AS builder
+
+# Set working directory
+WORKDIR /app
+
+# Set environment variables
+ENV PNPM_HOME="/pnpm"
+ENV PATH="$PNPM_HOME:$PATH"
+ARG NODE_OPTIONS='--no-enable-network-family-autoselection --node-memory-debug --max-old-space-size=8192'
+ENV NODE_OPTIONS=${NODE_OPTIONS}
+ENV NEXT_TELEMETRY_DISABLED=1
+
+# DASHBOARD
+ARG NEXT_PUBLIC_DASHBOARD_PORT
+ENV NEXT_PUBLIC_DASHBOARD_PORT=${NEXT_PUBLIC_DASHBOARD_PORT}
+ARG NEXT_PUBLIC_DASHBOARD_BASEPATH
+ENV NEXT_PUBLIC_DASHBOARD_BASEPATH=${NEXT_PUBLIC_DASHBOARD_BASEPATH}
+ARG NEXT_PUBLIC_DASHBOARD_BASE_URL
+ENV NEXT_PUBLIC_DASHBOARD_BASE_URL=${NEXT_PUBLIC_DASHBOARD_BASE_URL}
+ARG NEXT_PUBLIC_DASHBOARD_APP_URL
+ENV NEXT_PUBLIC_DASHBOARD_APP_URL=${NEXT_PUBLIC_DASHBOARD_APP_URL}
+
+# Copy over all of the necessary files to build this zone, this will help with the cache hit ratio
+COPY pnpm-lock.yaml pnpm-workspace.yaml turbo.json package.json ./
+COPY rewrites/.env.docker.rewrites ./rewrites/.env.docker.rewrites
+COPY apps/dashboard/package.json ./apps/dashboard/package.json
+COPY packages/eslint-config/package.json ./packages/eslint-config/package.json
+COPY packages/typescript-config/package.json ./packages/typescript-config/package.json
+
+# Set up build environment
+RUN npm install -g turbo@2.9.15
+RUN npm install -g pnpm@10.30.1
+
+# Install dependencies
+RUN pnpm --filter dashboard install --frozen-lockfile
+
+# Copy the rest of the application files
+COPY apps/dashboard ./apps/dashboard
+COPY packages ./packages
+
+# Build the Next.js application
+RUN pnpm --filter dashboard docker-build
+
+# Production stage
+FROM builder
+WORKDIR /app
+
+# Don't run production as root
+RUN addgroup --system --gid 1001 nodejs
+RUN adduser --system --uid 1001 nextjs
+RUN chown -R nextjs:nodejs /app
+USER nextjs
+
+# Copy over all files to run application
+COPY --from=builder --chown=nextjs:nodejs /app/apps/dashboard/public ./apps/dashboard/.next/standalone/apps/dashboard/public
+COPY --from=builder --chown=nextjs:nodejs /app/apps/dashboard/next.config.ts ./apps/dashboard/.next/standalone/next.config.ts
+COPY --from=builder --chown=nextjs:nodejs /app/apps/dashboard/.next/static ./apps/dashboard/.next/standalone/apps/dashboard/.next/static
+
+EXPOSE 3000
+
+# Command to run the application
+CMD ["sh", "-c" , "pnpm --filter dashboard docker-start" ]

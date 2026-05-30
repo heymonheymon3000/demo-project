@@ -1,0 +1,15 @@
+.next
+.turbo
+kubernetes
+node_modules
+.dockerignore
+.gitignore
+Dockerfile
+README.md
+.git
+coverage.json
+coverage/*
+**/*.test.ts
+**/*.test.tsx
+vitest.config.ts
+tests/vitest.setup.ts

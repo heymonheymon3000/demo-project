@@ -1,6 +1,13 @@
 {
   "$schema": "https://turborepo.dev/schema.json",
   "ui": "tui",
+   "globalEnv": [
+    "NEXT_PUBLIC_DASHBOARD_PORT",
+    "NEXT_PUBLIC_DASHBOARD_DOMAIN",
+    "NEXT_PUBLIC_DASHBOARD_BASE_URL",
+    "NEXT_PUBLIC_DASHBOARD_BASEPATH",
+    "NEXT_PUBLIC_DASHBOARD_APP_URL"
+  ],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
@@ -16,6 +23,18 @@
     "dev": {
       "cache": false,
       "persistent": true
-    }
+    },
+    "start": {
+      "cache": false,
+      "persistent": false
+    },
+    "compose-up-dashboard-dev": {
+      "cache": false,
+      "persistent": false
+    },
+    "compose-down-dashboard-dev": {
+      "cache": false,
+      "persistent": false
+    },
   }
 }
